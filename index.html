@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lingo Notebook – Sổ tay học ngoại ngữ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Newsreader:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF2F6; --panel:#FFFFFF; --ink:#13233F; --muted:#5C6B82; --line:#D5DDE8;
+  --accent:#2447D8; --accent-ink:#fff; --mark:#FFD84D; --good:#14804A; --bad:#C23B2E;
+  --sans:'Be Vietnam Pro',system-ui,sans-serif; --serif:'Newsreader',Georgia,serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0F1726;--panel:#172238;--ink:#E8EEF8;--muted:#9AA8C0;--line:#2A3955;--accent:#7C9BFF;--accent-ink:#0F1726;--mark:#E7BF2E;--good:#4CC38A;--bad:#FF8A7A}
+}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 var(--sans);background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 80px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font:700 28px/1.1 var(--serif);margin:0}
+h1 span{background:linear-gradient(transparent 60%,var(--mark) 60%)}
+.status{font-size:13px;color:var(--muted)}
+.status b{color:var(--good)}
+nav{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:20px;overflow-x:auto}
+nav button{background:none;border:0;padding:10px 16px;cursor:pointer;color:var(--muted);font-weight:500;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--accent);font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.stat{flex:1;min-width:110px;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.stat b{display:block;font:700 26px/1.1 var(--serif)}
+.stat small{color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1;min-width:140px}
+label{display:block;font-size:13px;font-weight:500;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+textarea{min-height:70px;resize:vertical}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;padding:10px 18px;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.good{background:var(--good);color:#fff}.btn.bad{background:var(--bad);color:#fff}
+.btn:disabled{opacity:.5;cursor:wait}
+.card{min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;user-select:none}
+.card .w{font:700 42px/1.15 var(--serif);word-break:break-word}
+.card .m{font-size:22px;font-weight:700;color:var(--accent)}
+.card .ex{font:italic 500 18px var(--serif);color:var(--muted);margin-top:10px}
+.card .hint{font-size:13px;color:var(--muted);margin-top:14px}
+.actions{display:flex;gap:10px;margin-top:14px;justify-content:center;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:500}
+.tag{display:inline-block;padding:1px 8px;border:1px solid var(--line);border-radius:4px;font-size:12px;color:var(--muted)}
+.scroll{overflow-x:auto}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+.file{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.file a{color:var(--accent);font-weight:500;word-break:break-all}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:26px;text-align:center;color:var(--muted);cursor:pointer}
+.drop.over{border-color:var(--accent);background:var(--bg)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:6px;font-size:14px;max-width:90vw;z-index:9}
+.hidden{display:none}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}
+.chat{display:flex;flex-direction:column;gap:10px;max-height:50vh;overflow-y:auto;padding:4px 2px 10px}
+.msg{padding:10px 14px;border-radius:10px;max-width:90%;white-space:pre-wrap;word-wrap:break-word}
+.msg.u{align-self:flex-end;background:var(--accent);color:var(--accent-ink)}
+.msg.a{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);cursor:pointer;font-size:14px}
+.chip:hover{border-color:var(--accent)}
+.note{padding:12px 0;border-bottom:1px solid var(--line)}.note p{margin:4px 0 8px;white-space:pre-wrap}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--accent)}
+.late{color:var(--bad)}
+.tb{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.tb>div{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tb>.hidden{display:none}
+.tb button,.tb select{width:auto;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer}
+.tb button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tb .sw{width:24px;height:24px;padding:0;border-radius:50%;border:2px solid var(--line)}
+.tb small{color:var(--muted);margin-left:6px}
+.paper{position:relative;min-height:640px;background-color:#fff;color:#13233F;border:1px solid var(--line);border-radius:6px;background-image:linear-gradient(90deg,transparent 47px,#F2A7A0 47px 49px,transparent 49px),repeating-linear-gradient(transparent 0 31px,#CFDCF2 31px 32px)}
+#ed{min-height:640px;padding:4px 16px 40px 64px;line-height:32px;outline:none;font-size:17px}
+#ed h2,#ed h3{margin:0;line-height:32px}#ed h2{font-size:26px}#ed h3{font-size:21px}#ed p{margin:0}
+#ed table{border-collapse:collapse;width:100%;margin:6px 0;line-height:24px}
+#ed td,#ed th{border:1.5px solid #13233F;padding:6px 8px;min-width:48px;background:#fff;text-align:left}#ed th{background:#E3EAFB}
+#ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.paper.pen #ink{pointer-events:auto;touch-action:none;cursor:crosshair}
+@media print{body *{visibility:hidden}.paper,.paper *{visibility:visible}.paper{position:absolute;left:0;top:0;width:100%;border:0}}
+@media (prefers-reduced-motion:no-preference){.card{transition:background .15s}.card:hover{background:var(--panel)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span>Lingo</span> Notebook</h1>
+    <div class="status" id="status">Chưa kết nối Google Sheet</div>
+  </header>
+
+  <nav role="tablist" id="tabs">
+    <button role="tab" data-t="review" aria-selected="true">Ôn tập</button>
+    <button role="tab" data-t="words" aria-selected="false">Từ vựng</button>
+    <button role="tab" data-t="quiz" aria-selected="false">Kiểm tra</button>
+    <button role="tab" data-t="tutor" aria-selected="false">Gia sư AI</button>
+    <button role="tab" data-t="solve" aria-selected="false">Giải đề</button>
+    <button role="tab" data-t="paper" aria-selected="false">Giấy học</button>
+    <button role="tab" data-t="notes" aria-selected="false">Ghi chú</button>
+    <button role="tab" data-t="remind" aria-selected="false">Nhắc nhở</button>
+    <button role="tab" data-t="files" aria-selected="false">Tệp học liệu</button>
+    <button role="tab" data-t="settings" aria-selected="false">Cài đặt</button>
+  </nav>
+
+  <!-- ÔN TẬP -->
+  <section id="t-review">
+    <div class="stats">
+      <div class="stat"><b id="sTotal">0</b><small>Tổng số từ</small></div>
+      <div class="stat"><b id="sDue">0</b><small>Cần ôn hôm nay</small></div>
+      <div class="stat"><b id="sMaster">0</b><small>Đã thuộc (hộp 5)</small></div>
+      <div class="stat"><b id="sStreak">0</b><small>Ngày học liên tiếp</small></div>
+      <div class="stat"><b id="sGoal">0/10</b><small>Mục tiêu hôm nay</small><div class="bar"><i id="goalBar" style="width:0"></i></div></div>
+    </div>
+    <div class="panel">
+      <div id="cardBox"></div>
+    </div>
+  </section>
+
+  <!-- TỪ VỰNG -->
+  <section id="t-words" class="hidden">
+    <div class="panel" style="margin-bottom:16px">
+      <form id="addForm">
+        <div class="row">
+          <div><label for="fLang">Ngôn ngữ</label>
+            <select id="fLang"><option>Tiếng Anh</option><option>Tiếng Trung</option><option>Tiếng Nhật</option><option>Tiếng Hàn</option><option>Tiếng Pháp</option><option>Tiếng Đức</option><option>Khác</option></select></div>
+          <div><label for="fTopic">Chủ đề</label><input id="fTopic" placeholder="VD: Du lịch"></div>
+          <div><label for="fLevel">Cấp độ</label><input id="fLevel" placeholder="VD: A2, N4, HSK2"></div>
+        </div>
+        <div class="row">
+          <div><label for="fWord">Từ / cụm từ</label><input id="fWord" required></div>
+          <div><label for="fMeaning">Nghĩa tiếng Việt</label><input id="fMeaning" required></div>
+        </div>
+        <label for="fEx">Câu ví dụ</label><textarea id="fEx"></textarea>
+        <div style="margin-top:12px"><button class="btn" type="submit">Lưu từ</button></div>
+      </form>
+    </div>
+    <div class="panel">
+      <div class="row" style="margin-bottom:12px">
+        <input id="search" placeholder="Tìm từ, nghĩa, chủ đề…" aria-label="Tìm kiếm">
+        <select id="filterLang" aria-label="Lọc ngôn ngữ"><option value="">Tất cả ngôn ngữ</option></select>
+      </div>
+      <div class="scroll"><table><thead><tr><th>Từ</th><th>Nghĩa</th><th>Chủ đề</th><th>Hộp</th><th></th></tr></thead><tbody id="wordRows"></tbody></table></div>
+      <div id="wordEmpty" class="empty hidden">Chưa có từ nào. Thêm từ đầu tiên ở biểu mẫu phía trên.</div>
+    </div>
+  </section>
+
+  <!-- KIỂM TRA -->
+  <section id="t-quiz" class="hidden">
+    <div class="panel" id="quizBox"></div>
+  </section>
+
+  <!-- TỆP -->
+  <section id="t-files" class="hidden">
+    <div class="panel" style="margin-bottom:16px">
+      <div class="drop" id="drop" tabindex="0" role="button">Kéo tệp vào đây hoặc bấm để chọn (PDF, ảnh, âm thanh, Word… tối đa ~25 MB)</div>
+      <input type="file" id="fileInput" class="hidden" multiple>
+    </div>
+    <div class="panel" style="margin-bottom:16px">
+      <label for="noteName">Tạo ghi chú mới (lưu thành Google Doc)</label>
+      <input id="noteName" placeholder="Tên ghi chú">
+      <label for="noteText">Nội dung</label><textarea id="noteText"></textarea>
+      <div style="margin-top:12px"><button class="btn" id="noteBtn">Tạo và lưu ghi chú</button></div>
+    </div>
+    <div class="panel hidden" id="docEd" style="margin-bottom:16px">
+      <label for="docName">Tên ghi chú</label><input id="docName">
+      <label for="docText">Nội dung (Google Doc)</label><textarea id="docText" style="min-height:220px"></textarea>
+      <div class="actions" style="justify-content:flex-start"><button class="btn" id="docSave">Lưu thay đổi</button><button class="btn ghost" id="docCancel">Hủy</button></div>
+    </div>
+    <div class="panel"><div id="fileList"></div></div>
+  </section>
+
+  <!-- GIA SƯ AI -->
+  <section id="t-tutor" class="hidden"><div class="panel">
+    <div class="chips" id="chips">
+      <button class="chip" data-p="Hãy giải thích một điểm ngữ pháp quan trọng phù hợp trình độ của tôi, kèm ví dụ.">Giải thích ngữ pháp</button>
+      <button class="chip" data-p="Dùng các từ trong sổ từ vựng của tôi để đặt 5 câu ví dụ kèm bản dịch.">Đặt câu từ vựng của tôi</button>
+      <button class="chip" data-p="Hãy lập lộ trình học 7 ngày cho tôi, mỗi ngày 20 phút.">Lập lộ trình 7 ngày</button>
+      <button class="chip" data-p="Hãy đóng vai bạn bè và luyện hội thoại ngắn với tôi, sửa lỗi sau mỗi câu tôi trả lời.">Luyện hội thoại</button>
+      <button class="chip" data-p="Tôi sẽ gửi câu của mình, hãy chỉ ra lỗi và giải thích cách sửa.">Sửa câu của tôi</button>
+    </div>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <form id="chatForm" class="row" style="margin-top:10px;flex-wrap:nowrap"><input id="chatIn" placeholder="Hỏi gia sư bất cứ điều gì…" autocomplete="off" aria-label="Tin nhắn"><button class="btn" style="flex:0 0 auto">Gửi</button></form>
+  </div></section>
+
+  <!-- GIẢI ĐỀ -->
+  <section id="t-solve" class="hidden"><div class="panel">
+    <label for="solveText">Dán đề bài</label><textarea id="solveText" style="min-height:140px"></textarea>
+    <div class="row">
+      <div><label for="solveImg">Hoặc tải ảnh đề (chụp từ điện thoại cũng được)</label><input type="file" id="solveImg" accept="image/*"><small id="solveImgName" style="color:var(--muted)"></small></div>
+      <div><label for="solveMode">Chế độ</label><select id="solveMode"><option value="full">Giải chi tiết từng bước</option><option value="key">Chỉ đáp án</option><option value="check">Chấm bài của tôi (dán cả đề và bài làm)</option></select></div>
+    </div>
+    <div style="margin-top:12px"><button class="btn" id="solveBtn">Giải đề</button></div>
+    <label for="solveOut">Bài giải (bạn có thể sửa trực tiếp trước khi lưu)</label>
+    <textarea id="solveOut" style="min-height:240px"></textarea>
+    <div class="actions hidden" id="solveSave" style="justify-content:flex-start"><button class="btn" id="solveToNote">Lưu thành ghi chú</button><button class="btn ghost" id="solveToDoc">Lưu thành Google Doc</button></div>
+  </div></section>
+
+  <!-- GIẤY HỌC -->
+  <section id="t-paper" class="hidden">
+    <div class="panel" style="margin-bottom:16px">
+      <div class="row"><div><label for="pgSel">Trang đã lưu</label><select id="pgSel"></select></div><div><label for="pgTitle">Tiêu đề trang</label><input id="pgTitle" placeholder="VD: Thì hiện tại hoàn thành"></div></div>
+      <div class="actions" style="justify-content:flex-start"><button class="btn" id="pgSave">Lưu trang</button><button class="btn ghost" id="pgNew">Trang mới</button><button class="btn ghost" id="pgPrint">In hoặc lưu PDF</button><button class="btn ghost" id="pgDel">Xóa trang</button></div>
+    </div>
+    <div class="panel">
+      <div class="tb" id="tb">
+        <div><button data-mode="text" class="on">Gõ chữ</button><button data-mode="pen">Bút viết tay</button></div>
+        <div id="tTools">
+          <button data-cmd="bold" aria-label="In đậm"><b>B</b></button><button data-cmd="italic" aria-label="In nghiêng"><i>I</i></button><button data-cmd="underline" aria-label="Gạch chân"><u>U</u></button><button data-cmd="strikeThrough" aria-label="Gạch ngang"><s>S</s></button>
+          <select id="tBlock" aria-label="Kiểu đoạn"><option value="p">Đoạn văn</option><option value="h2">Tiêu đề lớn</option><option value="h3">Tiêu đề nhỏ</option></select>
+          <select id="tSize" aria-label="Cỡ chữ"><option value="2">Chữ nhỏ</option><option value="3" selected>Chữ vừa</option><option value="5">Chữ lớn</option><option value="6">Chữ rất lớn</option></select>
+          <button data-cmd="insertUnorderedList">Danh sách chấm</button><button data-cmd="insertOrderedList">Danh sách số</button>
+          <small>Tô nền</small><span id="hlSw"></span><small>Màu chữ</small><span id="fcSw"></span>
+        </div>
+        <div id="tTools2">
+          <small>Bảng</small><input id="tbR" type="number" value="3" min="1" max="12" style="width:60px" aria-label="Số hàng"><small>hàng ×</small><input id="tbC" type="number" value="3" min="1" max="8" style="width:60px" aria-label="Số cột"><small>cột</small>
+          <button id="tTable">Chèn bảng</button><button id="tRow">Thêm hàng</button><button id="tCol">Thêm cột</button><button id="tDelT">Xóa bảng</button><button data-cmd="removeFormat">Xóa định dạng</button>
+        </div>
+        <div id="pTools" class="hidden">
+          <button data-tool="p" class="on">Bút</button><button data-tool="h">Bút dạ tô màu</button><button data-tool="e">Tẩy</button>
+          <span id="pcSw"></span>
+          <select id="pSize" aria-label="Nét bút"><option value="1.5">Nét mảnh</option><option value="3" selected>Nét vừa</option><option value="6">Nét đậm</option></select>
+          <button id="pUndo">Hoàn tác nét</button><button id="pClear">Xóa hết nét</button>
+        </div>
+      </div>
+      <div class="paper" id="paper"><div id="ed" contenteditable="true" spellcheck="false" aria-label="Trang giấy học"></div><canvas id="ink"></canvas></div>
+    </div>
+  </section>
+
+  <!-- GHI CHÚ -->
+  <section id="t-notes" class="hidden">
+    <div class="panel" style="margin-bottom:16px"><form id="noteForm"><input type="hidden" id="nId">
+      <div class="row"><div><label for="nTitle">Tiêu đề</label><input id="nTitle" required></div><div><label for="nTag">Nhãn</label><input id="nTag" placeholder="VD: Ngữ pháp, Lỗi hay sai"></div></div>
+      <label for="nText">Nội dung</label><textarea id="nText" required></textarea>
+      <div style="margin-top:12px"><button class="btn" type="submit" id="nSave">Lưu ghi chú</button></div>
+    </form></div>
+    <div class="panel"><div id="noteList"></div></div>
+  </section>
+
+  <!-- NHẮC NHỞ -->
+  <section id="t-remind" class="hidden">
+    <div class="panel" style="margin-bottom:16px"><form id="remForm">
+      <div class="row"><div><label for="rText">Nhắc tôi</label><input id="rText" required placeholder="VD: Học 10 từ mới, nghe podcast"></div><div><label for="rTime">Vào lúc</label><input id="rTime" type="datetime-local" required></div></div>
+      <div class="actions" style="justify-content:flex-start"><button class="btn" type="submit">Thêm nhắc nhở</button><button class="btn ghost" type="button" id="notifBtn">Bật thông báo trình duyệt</button></div>
+    </form></div>
+    <div class="panel"><div id="remList"></div></div>
+  </section>
+
+  <!-- CÀI ĐẶT -->
+  <section id="t-settings" class="hidden">
+    <div class="panel">
+      <label for="apiUrl">URL Web App của Apps Script (kết thúc bằng /exec)</label>
+      <input id="apiUrl" placeholder="https://script.google.com/macros/s/…/exec">
+      <div class="actions" style="justify-content:flex-start">
+        <button class="btn" id="saveUrl">Lưu và kết nối</button>
+        <button class="btn ghost" id="syncBtn">Đồng bộ lại</button>
+      </div>
+      <p style="color:var(--muted);font-size:14px">Dữ liệu từ vựng nằm ở sheet <b>Words</b>, tệp nằm trong thư mục Drive <b>Lingo Notebook Files</b> và sheet <b>Files</b>. Khi chưa kết nối, trang vẫn chạy và lưu tạm trong trình duyệt.</p>
+    </div>
+  </section>
+</div>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const LS = { get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}} };
+let API = LS.get('api','');
+let words = LS.get('words',[]);
+let files = LS.get('files',[]);
+let notes = LS.get('notes',[]);
+let rems = LS.get('rems',[]);
+let pages = LS.get('pages',[]);
+const INTERVALS = {1:0,2:1,3:3,4:7,5:21}; // ngày theo hộp Leitner
+
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('hidden'),2800)}
+function persist(){LS.set('words',words);LS.set('files',files);LS.set('notes',notes);LS.set('rems',rems);LS.set('pages',pages)}
+function setStatus(ok,msg){$('#status').innerHTML=ok?'<b>● Đã kết nối Google Sheet</b>':esc(msg||'Chưa kết nối Google Sheet – đang lưu tạm trên trình duyệt')}
+
+async function call(payload){
+  if(!API) return null;
+  const r = await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+  const j = await r.json();
+  if(!j.ok) throw new Error(j.error||'Lỗi máy chủ');
+  return j;
+}
+async function sync(){
+  if(!API){setStatus(false);render();return}
+  try{
+    const r = await fetch(API); const j = await r.json();
+    words = j.words.map(w=>({...w,box:Number(w.box)||1})); files = j.files; notes = j.notes||[]; rems = j.reminders||[]; pages = j.pages||[]; persist(); setStatus(true);
+  }catch(e){setStatus(false,'Không kết nối được. Kiểm tra URL và quyền truy cập "Bất kỳ ai".')}
+  render();
+}
+
+/* Tabs */
+$('#tabs').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  ['review','words','quiz','tutor','solve','paper','notes','remind','files','settings'].forEach(t=>$('#t-'+t).classList.toggle('hidden',t!==b.dataset.t));
+  if(b.dataset.t==='quiz') startQuiz();
+  render();
+});
+
+/* Thêm từ */
+$('#addForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const w={language:$('#fLang').value,word:$('#fWord').value.trim(),meaning:$('#fMeaning').value.trim(),example:$('#fEx').value.trim(),topic:$('#fTopic').value.trim(),level:$('#fLevel').value.trim()};
+  const btn=e.submitter; btn.disabled=true;
+  try{
+    const r=await call({action:'addWord',data:w});
+    words.unshift(r?r.word:{...w,id:'l'+Date.now(),box:1,nextReview:new Date().toISOString()});
+    persist(); toast(r?'Đã lưu vào Google Sheet':'Đã lưu tạm trên trình duyệt');
+    $('#fWord').value='';$('#fMeaning').value='';$('#fEx').value='';$('#fWord').focus();
+  }catch(err){toast('Không lưu được: '+err.message)}
+  btn.disabled=false; render();
+});
+
+/* Danh sách */
+function renderWords(){
+  const q=$('#search').value.toLowerCase(), lf=$('#filterLang').value;
+  const langs=[...new Set(words.map(w=>w.language).filter(Boolean))];
+  const cur=$('#filterLang').value;
+  $('#filterLang').innerHTML='<option value="">Tất cả ngôn ngữ</option>'+langs.map(l=>`<option ${l===cur?'selected':''}>${esc(l)}</option>`).join('');
+  const list=words.filter(w=>(!lf||w.language===lf)&&(!q||[w.word,w.meaning,w.topic,w.example].join(' ').toLowerCase().includes(q)));
+  $('#wordEmpty').classList.toggle('hidden',list.length>0);
+  $('#wordRows').innerHTML=list.map(w=>`<tr><td><b>${esc(w.word)}</b><br><span class="tag">${esc(w.language)}</span> ${w.level?`<span class="tag">${esc(w.level)}</span>`:''}</td><td>${esc(w.meaning)}${w.example?`<br><i style="color:var(--muted)">${esc(w.example)}</i>`:''}</td><td>${esc(w.topic)}</td><td>${w.box}/5</td><td><button class="btn ghost" data-del="${esc(w.id)}" aria-label="Xóa ${esc(w.word)}">Xóa</button></td></tr>`).join('');
+}
+$('#search').addEventListener('input',renderWords);
+$('#filterLang').addEventListener('change',renderWords);
+$('#wordRows').addEventListener('click',async e=>{
+  const id=e.target.dataset.del; if(!id) return;
+  if(!confirm('Xóa từ này?')) return;
+  try{await call({action:'deleteWord',id}); words=words.filter(w=>w.id!==id); persist(); render(); toast('Đã xóa')}catch(err){toast(err.message)}
+});
+
+/* Ôn tập (lặp lại ngắt quãng – 5 hộp Leitner) */
+let cur=null, flipped=false;
+const due=()=>words.filter(w=>new Date(w.nextReview||0)<=new Date());
+function renderReview(){
+  $('#sTotal').textContent=words.length; const st=stat(); $('#sStreak').textContent=st.streak; $('#sGoal').textContent=st.done+'/10'; $('#goalBar').style.width=Math.min(100,st.done*10)+'%'; $('#sDue').textContent=due().length; $('#sMaster').textContent=words.filter(w=>w.box>=5).length;
+  const box=$('#cardBox'); const d=due();
+  if(!words.length){box.innerHTML='<div class="empty">Bạn chưa có từ nào. Mở tab Từ vựng để thêm từ đầu tiên.</div>';return}
+  if(!d.length){box.innerHTML='<div class="empty">Hôm nay bạn đã ôn xong tất cả từ. Quay lại vào ngày mai.</div>';cur=null;return}
+  if(!cur||!d.includes(cur)){cur=d[Math.floor(Math.random()*d.length)];flipped=false}
+  box.innerHTML=`<div class="card" id="card" tabindex="0" role="button" aria-label="Lật thẻ">
+    <div class="w">${esc(cur.word)}</div>
+    ${flipped?`<div class="m">${esc(cur.meaning)}</div>${cur.example?`<div class="ex">${esc(cur.example)}</div>`:''}`:'<div class="hint">Bấm để xem nghĩa</div>'}</div>
+    <div class="actions ${flipped?'':'hidden'}"><button class="btn bad" id="forgot">Chưa nhớ</button><button class="btn good" id="known">Đã nhớ</button></div>`;
+  const flip=()=>{flipped=true;renderReview()};
+  $('#card').onclick=flip; $('#card').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};
+  if(flipped){$('#known').onclick=()=>grade(true);$('#forgot').onclick=()=>grade(false)}
+}
+async function grade(ok){
+  const w=cur; w.box=ok?Math.min(5,w.box+1):1;
+  const nx=new Date(); nx.setDate(nx.getDate()+INTERVALS[w.box]); w.nextReview=nx.toISOString();
+  bump(); persist(); cur=null; renderReview();
+  try{await call({action:'updateWord',data:{id:w.id,box:w.box,nextReview:w.nextReview}})}catch(e){toast('Chưa đồng bộ được tiến độ')}
+}
+
+/* Kiểm tra: gõ từ theo nghĩa */
+let qz=null;
+function startQuiz(){
+  const pool=[...words].sort(()=>Math.random()-.5).slice(0,10);
+  qz={pool,i:0,score:0,answered:false}; renderQuiz();
+}
+function renderQuiz(){
+  const b=$('#quizBox');
+  if(words.length<1){b.innerHTML='<div class="empty">Thêm từ vựng để bắt đầu làm bài kiểm tra.</div>';return}
+  if(!qz) return startQuiz();
+  if(qz.i>=qz.pool.length){b.innerHTML=`<div class="empty"><div style="font:700 40px var(--serif);color:var(--ink)">${qz.score}/${qz.pool.length}</div>câu đúng<div class="actions"><button class="btn" id="again">Làm lại</button></div></div>`;$('#again').onclick=startQuiz;return}
+  const w=qz.pool[qz.i];
+  b.innerHTML=`<small style="color:var(--muted)">Câu ${qz.i+1}/${qz.pool.length}</small>
+    <p style="font:700 26px var(--serif);margin:8px 0 14px">${esc(w.meaning)}</p>
+    <form id="qf"><label for="qa">Gõ từ ${esc(w.language||'')} tương ứng</label><input id="qa" autocomplete="off" autocapitalize="off" ${qz.answered?'disabled':''}>
+    <div class="actions" style="justify-content:flex-start"><button class="btn" type="submit">${qz.answered?'Câu tiếp':'Kiểm tra'}</button></div></form><div id="qr"></div>`;
+  if(!qz.answered)$('#qa').focus();
+  $('#qf').onsubmit=e=>{
+    e.preventDefault();
+    if(qz.answered){qz.i++;qz.answered=false;return renderQuiz()}
+    const ok=$('#qa').value.trim().toLowerCase()===w.word.trim().toLowerCase();
+    if(ok)qz.score++; qz.answered=true; renderQuiz();
+    $('#qa').value=''; $('#qr').innerHTML=ok?'<p class="ok">Đúng rồi!</p>':`<p class="no">Chưa đúng. Đáp án: ${esc(w.word)}</p>`;
+    $('#qf button').focus();
+  };
+}
+
+/* Tệp */
+function renderFiles(){
+  $('#fileList').innerHTML=files.length?files.map(f=>`<div class="file"><div><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a><br><small style="color:var(--muted)">${esc(f.type||'')}</small></div><div class="actions" style="margin:0">${f.type==='Google Doc'?`<button class="btn ghost" data-ed="${esc(f.id)}">Sửa nội dung</button>`:''}<button class="btn ghost" data-rn="${esc(f.id)}">Đổi tên</button><button class="btn ghost" data-df="${esc(f.id)}">Xóa</button></div></div>`).join(''):'<div class="empty">Chưa có tệp nào. Tải tệp lên hoặc tạo ghi chú ở phía trên.</div>';
+}
+$('#fileList').addEventListener('click',async e=>{
+  if(e.target.dataset.ed) return openDoc(e.target.dataset.ed);
+  const rid=e.target.dataset.rn;
+  if(rid){const f=files.find(x=>x.id===rid),nm=(prompt('Tên mới:',f.name)||'').trim(); if(!nm||nm===f.name) return;
+    try{await call({action:'renameFile',id:rid,name:nm}); f.name=nm; persist(); renderFiles(); toast('Đã đổi tên')}catch(err){toast(err.message)} return}
+  const id=e.target.dataset.df; if(!id||!confirm('Chuyển tệp này vào thùng rác Drive?')) return;
+  try{await call({action:'deleteFile',id}); files=files.filter(f=>f.id!==id); persist(); renderFiles()}catch(err){toast(err.message)}
+});
+const toB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(f)});
+async function upload(list){
+  if(!API) return toast('Hãy kết nối Google Sheet trong Cài đặt để lưu tệp lên Drive');
+  for(const f of list){
+    if(f.size>25*1024*1024){toast(f.name+' quá lớn (tối đa 25 MB)');continue}
+    toast('Đang tải '+f.name+'…');
+    try{const r=await call({action:'uploadFile',name:f.name,mime:f.type||'application/octet-stream',base64:await toB64(f)});files.unshift(r.file);persist();renderFiles();toast('Đã lưu '+f.name)}
+    catch(err){toast('Lỗi tải '+f.name+': '+err.message)}
+  }
+}
+const drop=$('#drop');
+drop.onclick=()=>$('#fileInput').click();
+drop.onkeydown=e=>{if(e.key==='Enter')$('#fileInput').click()};
+$('#fileInput').onchange=e=>{upload([...e.target.files]);e.target.value=''};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');upload([...e.dataTransfer.files])};
+$('#noteBtn').onclick=async()=>{
+  if(!API) return toast('Hãy kết nối Google Sheet trong Cài đặt trước');
+  const name=$('#noteName').value.trim(); if(!name) return toast('Nhập tên ghi chú');
+  $('#noteBtn').disabled=true;
+  try{const r=await call({action:'createNote',name,text:$('#noteText').value});files.unshift(r.file);persist();renderFiles();$('#noteName').value='';$('#noteText').value='';toast('Đã tạo Google Doc')}
+  catch(err){toast(err.message)}
+  $('#noteBtn').disabled=false;
+};
+
+/* Cài đặt */
+$('#apiUrl').value=API;
+$('#saveUrl').onclick=()=>{API=$('#apiUrl').value.trim();LS.set('api',API);sync();toast('Đang kết nối…')};
+$('#syncBtn').onclick=sync;
+
+/* Chuỗi ngày + mục tiêu */
+const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function stat(){const s=LS.get('st',{last:'',streak:0,day:'',done:0}),t=day(),y=day(new Date(Date.now()-864e5));if(s.day!==t){s.day=t;s.done=0}if(s.last&&s.last!==t&&s.last!==y)s.streak=0;return s}
+function bump(){const s=stat();s.done++;if(s.last!==day()){s.streak++;s.last=day()}LS.set('st',s)}
+
+/* Gia sư AI */
+const hist=[], chat=$('#chat');
+function addMsg(r,t){const d=document.createElement('div');d.className='msg '+(r==='user'?'u':'a');d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+async function ask(text){
+  if(!text) return;
+  addMsg('user',text); hist.push({role:'user',content:text});
+  if(!API){addMsg('a','Hãy kết nối Apps Script trong Cài đặt để dùng gia sư AI.');return}
+  const w=addMsg('a','Đang suy nghĩ…');
+  const m=hist.slice(-12); while(m.length&&m[0].role!=='user') m.shift();
+  try{const r=await call({action:'chat',messages:m}); w.textContent=r.reply; hist.push({role:'assistant',content:r.reply})}
+  catch(err){w.textContent='Lỗi: '+err.message; hist.pop()}
+}
+addMsg('a','Xin chào! Mình là gia sư của bạn. Chọn một gợi ý ở trên hoặc hỏi thẳng điều bạn đang thắc mắc. Mình biết các từ trong sổ của bạn nên có thể đặt câu và ra bài theo đó.');
+$('#chips').onclick=e=>{const p=e.target.dataset.p; if(p) ask(p)};
+$('#chatForm').onsubmit=e=>{e.preventDefault();const v=$('#chatIn').value.trim();$('#chatIn').value='';ask(v)};
+
+/* Ghi chú */
+function renderNotes(){
+  $('#noteList').innerHTML=notes.length?notes.map(n=>`<div class="note"><b>${esc(n.title)}</b> ${n.tag?`<span class="tag">${esc(n.tag)}</span>`:''}<p>${esc(n.text)}</p><button class="btn ghost" data-en="${esc(n.id)}">Sửa</button> <button class="btn ghost" data-dn="${esc(n.id)}">Xóa</button></div>`).join(''):'<div class="empty">Chưa có ghi chú. Ghi lại ngữ pháp, mẹo hoặc lỗi hay mắc ở biểu mẫu phía trên.</div>';
+}
+$('#noteForm').onsubmit=async e=>{
+  e.preventDefault();
+  const d={title:$('#nTitle').value.trim(),text:$('#nText').value.trim(),tag:$('#nTag').value.trim()}, id=$('#nId').value;
+  try{
+    if(id){await call({action:'updateNote',data:{...d,id}}); Object.assign(notes.find(n=>n.id===id),d); toast('Đã cập nhật ghi chú')}
+    else{const r=await call({action:'addNote',data:d}); notes.unshift(r?r.note:{...d,id:'l'+Date.now(),created:new Date().toISOString()}); toast('Đã lưu ghi chú')}
+    persist(); renderNotes(); e.target.reset(); $('#nId').value=''; $('#nSave').textContent='Lưu ghi chú';
+  }catch(err){toast(err.message)}
+};
+$('#noteList').onclick=async e=>{
+  const eid=e.target.dataset.en;
+  if(eid){const n=notes.find(x=>x.id===eid);$('#nId').value=eid;$('#nTitle').value=n.title;$('#nText').value=n.text;$('#nTag').value=n.tag||'';$('#nSave').textContent='Cập nhật ghi chú';$('#nTitle').scrollIntoView({behavior:'smooth',block:'center'});$('#nTitle').focus();return}
+  const id=e.target.dataset.dn; if(!id||!confirm('Xóa ghi chú này?')) return;
+  try{await call({action:'deleteNote',id}); notes=notes.filter(n=>n.id!==id); persist(); renderNotes()}catch(err){toast(err.message)}
+};
+
+/* Nhắc nhở */
+function renderRems(){
+  const list=[...rems].sort((a,b)=>new Date(a.time)-new Date(b.time));
+  $('#remList').innerHTML=list.length?list.map(r=>{const done=r.done===true||r.done==='TRUE',late=!done&&new Date(r.time)<new Date();
+    return `<div class="file"><label style="margin:0;display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" style="width:auto" data-tg="${esc(r.id)}" ${done?'checked':''}><span class="${late?'late':''}" style="${done?'text-decoration:line-through;opacity:.6':''}">${esc(r.text)}<br><small>${new Date(r.time).toLocaleString('vi-VN')}${late?' – quá hạn':''}</small></span></label><button class="btn ghost" data-dr="${esc(r.id)}">Xóa</button></div>`}).join(''):'<div class="empty">Chưa có nhắc nhở. Đặt giờ học để giữ chuỗi ngày của bạn.</div>';
+}
+$('#remForm').onsubmit=async e=>{
+  e.preventDefault();
+  const d={text:$('#rText').value.trim(),time:new Date($('#rTime').value).toISOString(),done:false};
+  try{const r=await call({action:'addReminder',data:d}); rems.push(r?r.reminder:{...d,id:'l'+Date.now()}); persist(); renderRems(); e.target.reset(); toast('Đã đặt nhắc nhở')}
+  catch(err){toast(err.message)}
+};
+$('#remList').onchange=async e=>{
+  const id=e.target.dataset.tg; if(!id) return;
+  const r=rems.find(x=>x.id===id); r.done=e.target.checked; persist(); renderRems();
+  try{await call({action:'updateReminder',data:{id,done:r.done}})}catch(err){toast('Chưa đồng bộ được')}
+};
+$('#remList').onclick=async e=>{
+  const id=e.target.dataset.dr; if(!id) return;
+  try{await call({action:'deleteReminder',id}); rems=rems.filter(x=>x.id!==id); persist(); renderRems()}catch(err){toast(err.message)}
+};
+$('#notifBtn').onclick=async()=>{
+  if(!('Notification' in window)) return toast('Trình duyệt này không hỗ trợ thông báo');
+  const p=await Notification.requestPermission(); toast(p==='granted'?'Đã bật thông báo':'Bạn đã từ chối thông báo');
+};
+const fired=new Set(LS.get('fired',[]));
+setInterval(()=>{const now=Date.now();
+  rems.forEach(r=>{const t=new Date(r.time).getTime(),done=r.done===true||r.done==='TRUE';
+    if(!done&&!fired.has(r.id)&&t<=now&&now-t<864e5){fired.add(r.id);LS.set('fired',[...fired]);toast('Nhắc nhở: '+r.text);
+      if(window.Notification&&Notification.permission==='granted') new Notification('Lingo Notebook',{body:r.text})}});
+},30000);
+
+/* Sửa Google Doc */
+let editId=null;
+async function openDoc(id){
+  toast('Đang mở…');
+  try{const r=await call({action:'readDoc',id}); editId=id; $('#docName').value=r.name; $('#docText').value=r.text; $('#docEd').classList.remove('hidden'); $('#docEd').scrollIntoView({behavior:'smooth'})}
+  catch(err){toast(err.message)}
+}
+$('#docSave').onclick=async()=>{
+  try{
+    await call({action:'updateDoc',id:editId,text:$('#docText').value});
+    const nm=$('#docName').value.trim(), f=files.find(x=>x.id===editId);
+    if(nm&&f&&nm!==f.name){await call({action:'renameFile',id:editId,name:nm}); f.name=nm; persist(); renderFiles()}
+    $('#docEd').classList.add('hidden'); toast('Đã lưu thay đổi')
+  }catch(err){toast(err.message)}
+};
+$('#docCancel').onclick=()=>$('#docEd').classList.add('hidden');
+
+/* Giải đề */
+let solImg=null;
+function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85).split(',')[1])};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+$('#solveImg').onchange=async e=>{const f=e.target.files[0]; if(!f) return;
+  try{solImg=await shrink(f); $('#solveImgName').textContent='Đã chọn ảnh: '+f.name}catch(err){toast('Không đọc được ảnh này')}};
+$('#solveBtn').onclick=async()=>{
+  const t=$('#solveText').value.trim();
+  if(!t&&!solImg) return toast('Dán đề bài hoặc chọn ảnh đề');
+  if(!API) return toast('Hãy kết nối Apps Script trong Cài đặt');
+  $('#solveBtn').disabled=true; $('#solveOut').value='Đang giải đề…';
+  try{const r=await call({action:'solve',text:t,image:solImg,mode:$('#solveMode').value}); $('#solveOut').value=r.reply; $('#solveSave').classList.remove('hidden')}
+  catch(err){$('#solveOut').value=''; toast('Lỗi: '+err.message)}
+  $('#solveBtn').disabled=false;
+};
+const solTitle=()=>'Giải đề '+new Date().toLocaleDateString('vi-VN');
+$('#solveToNote').onclick=async()=>{
+  const d={title:solTitle(),text:$('#solveOut').value,tag:'Giải đề'};
+  try{const r=await call({action:'addNote',data:d}); notes.unshift(r.note); persist(); renderNotes(); toast('Đã lưu vào Ghi chú')}catch(err){toast(err.message)}
+};
+$('#solveToDoc').onclick=async()=>{
+  try{const r=await call({action:'createNote',name:solTitle(),text:$('#solveOut').value}); files.unshift(r.file); persist(); renderFiles(); toast('Đã tạo Google Doc trong Tệp học liệu')}catch(err){toast(err.message)}
+};
+
+/* Giấy học: chữ + bút viết tay */
+const ed=$('#ed'),ink=$('#ink'),paper=$('#paper'),ctx=ink.getContext('2d');
+const HL=['#FFF176','#B9F6CA','#FFC1D9','#B3E5FF','#FFD7A8','transparent'],FC=['#13233F','#D32F2F','#1565C0','#2E7D32','#7B1FA2'],PC=['#13233F','#D32F2F','#1565C0','#2E7D32','#F57C00'];
+let mode='text',tool='p',pcol=PC[0],psize=3,strokes=[],cur=null,cw=0,saved=null,raf=0,pgId='';
+function sw(sel,list,fn){const b=$(sel);b.innerHTML=list.map(c=>`<button type="button" class="sw" data-c="${c}" style="background:${c==='transparent'?'repeating-linear-gradient(45deg,#fff 0 4px,#ccc 4px 8px)':c}" aria-label="Màu ${c==='transparent'?'không tô':c}"></button>`).join('');b.onclick=e=>{const c=e.target.dataset.c;if(c)fn(c,b)}}
+document.addEventListener('selectionchange',()=>{const s=getSelection();if(s.rangeCount&&ed.contains(s.anchorNode))saved=s.getRangeAt(0).cloneRange()});
+function run(cmd,val){ed.focus();if(saved){const s=getSelection();s.removeAllRanges();s.addRange(saved)}document.execCommand('styleWithCSS',false,true);document.execCommand(cmd,false,val)}
+sw('#hlSw',HL,c=>run('hiliteColor',c));
+sw('#fcSw',FC,c=>run('foreColor',c));
+sw('#pcSw',PC,(c,b)=>{pcol=c;b.querySelectorAll('.sw').forEach(x=>{x.style.borderColor=x.dataset.c===c?'var(--accent)':''})});
+function setMode(m){mode=m;paper.classList.toggle('pen',m==='pen');$('#tTools').classList.toggle('hidden',m==='pen');$('#tTools2').classList.toggle('hidden',m==='pen');$('#pTools').classList.toggle('hidden',m!=='pen');document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m))}
+$('#tb').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
+$('#tb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.mode) return setMode(b.dataset.mode);
+  if(b.dataset.cmd) return run(b.dataset.cmd);
+  if(b.dataset.tool){tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('on',x===b))}});
+$('#tBlock').onchange=e=>run('formatBlock','<'+e.target.value+'>');
+$('#tSize').onchange=e=>run('fontSize',e.target.value);
+$('#pSize').onchange=e=>{psize=+e.target.value};
+$('#pUndo').onclick=()=>{strokes.pop();redraw()};
+$('#pClear').onclick=()=>{if(strokes.length&&confirm('Xóa toàn bộ nét bút trên trang này?')){strokes=[];redraw()}};
+/* Bảng */
+const cellEl=()=>{const n=getSelection().anchorNode;return n&&(n.nodeType===1?n:n.parentElement).closest('td,th')};
+const needCell=()=>{const c=cellEl();if(!c||!ed.contains(c))toast('Đặt con trỏ vào một ô của bảng trước');return c&&ed.contains(c)?c:null};
+$('#tTable').onclick=()=>{const r=Math.min(12,+$('#tbR').value||3),c=Math.min(8,+$('#tbC').value||3);let t='<table><tbody>';for(let i=0;i<r;i++)t+='<tr>'+Array(c).fill(i?'<td><br></td>':'<th><br></th>').join('')+'</tr>';run('insertHTML',t+'</tbody></table><p><br></p>')};
+$('#tRow').onclick=()=>{const c=needCell();if(!c)return;const tr=c.parentElement,n=document.createElement('tr');[...tr.cells].forEach(()=>{const x=document.createElement('td');x.innerHTML='<br>';n.append(x)});tr.after(n)};
+$('#tCol').onclick=()=>{const c=needCell();if(!c)return;const i=c.cellIndex;c.closest('table').querySelectorAll('tr').forEach(r=>{const x=r.cells[i];if(!x)return;const y=document.createElement(x.tagName);y.innerHTML='<br>';x.after(y)})};
+$('#tDelT').onclick=()=>{const c=needCell();if(c&&confirm('Xóa bảng này?'))c.closest('table').remove()};
+/* Nét bút (lưu dạng vector, co giãn theo bề rộng trang) */
+function stroke(s){const p=s.pts;if(!p.length)return;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=s.w*(s.t==='h'?4:s.t==='e'?6:1);ctx.strokeStyle=s.c;ctx.globalAlpha=s.t==='h'?.35:1;ctx.globalCompositeOperation=s.t==='e'?'destination-out':'source-over';ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(q[0]*cw,q[1]):ctx.moveTo(q[0]*cw,q[1]));if(p.length===1)ctx.lineTo(p[0][0]*cw+.01,p[0][1]);ctx.stroke();ctx.restore()}
+function redraw(){const d=devicePixelRatio||1;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,ink.width,ink.height);strokes.forEach(stroke)}
+const sched=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;redraw()})};
+function fit(){const r=paper.getBoundingClientRect();if(!r.width)return;cw=r.width;const d=devicePixelRatio||1;ink.width=Math.round(r.width*d);ink.height=Math.round(r.height*d);redraw()}
+new ResizeObserver(fit).observe(paper);
+const pt=e=>{const r=ink.getBoundingClientRect();return [(e.clientX-r.left)/r.width,e.clientY-r.top]};
+ink.onpointerdown=e=>{if(mode!=='pen')return;ink.setPointerCapture(e.pointerId);cur={t:tool,c:pcol,w:psize,pts:[pt(e)]};strokes.push(cur);sched()};
+ink.onpointermove=e=>{if(cur){cur.pts.push(pt(e));sched()}};
+ink.onpointerup=ink.onpointercancel=()=>{cur=null};
+/* Lưu / mở trang */
+function clean(h){const d=new DOMParser().parseFromString(h||'','text/html');d.querySelectorAll('script,iframe,object,embed,link,style').forEach(n=>n.remove());d.body.querySelectorAll('*').forEach(n=>[...n.attributes].forEach(a=>{if(/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value))n.removeAttribute(a.name)}));return d.body.innerHTML}
+function renderPages(){$('#pgSel').innerHTML='<option value="">Trang mới</option>'+pages.map(p=>`<option value="${esc(p.id)}" ${p.id===pgId?'selected':''}>${esc(p.title)}</option>`).join('')}
+function blank(){pgId='';ed.innerHTML='<p><br></p>';strokes=[];$('#pgTitle').value='';renderPages();redraw()}
+async function openPage(id){
+  if(!id) return blank();
+  let c=LS.get('pg_'+id,null);
+  if(API){try{c=(await call({action:'loadPage',id})).content}catch(err){if(!c) return toast('Không tải được trang: '+err.message)}}
+  if(!c) return toast('Không tìm thấy nội dung trang');
+  pgId=id; ed.innerHTML=clean(c.html); strokes=c.ink||[]; $('#pgTitle').value=(pages.find(p=>p.id===id)||{}).title||''; redraw();
+}
+$('#pgSel').onchange=e=>openPage(e.target.value);
+$('#pgNew').onclick=blank;
+$('#pgPrint').onclick=()=>window.print();
+$('#pgSave').onclick=async()=>{
+  const title=$('#pgTitle').value.trim()||('Trang '+new Date().toLocaleDateString('vi-VN')),c={html:ed.innerHTML,ink:strokes};
+  $('#pgSave').disabled=true;
+  try{
+    const r=await call({action:'savePage',id:pgId||undefined,title,content:c});
+    const id=r?r.id:(pgId||'l'+Date.now()); LS.set('pg_'+id,c);
+    const p=pages.find(x=>x.id===id); if(p){p.title=title;p.updated=new Date().toISOString()}else pages.unshift({id,title,updated:new Date().toISOString()});
+    pgId=id; persist(); renderPages(); $('#pgTitle').value=title; toast(r?'Đã lưu lên Google Drive':'Đã lưu tạm trên trình duyệt');
+  }catch(err){toast('Không lưu được: '+err.message)}
+  $('#pgSave').disabled=false;
+};
+$('#pgDel').onclick=async()=>{
+  if(!pgId||!confirm('Xóa trang này?')) return;
+  try{await call({action:'deletePage',id:pgId}); pages=pages.filter(p=>p.id!==pgId); try{localStorage.removeItem('pg_'+pgId)}catch(e){} persist(); blank(); toast('Đã xóa trang')}catch(err){toast(err.message)}
+};
+blank();
+
+function render(){renderReview();renderWords();renderFiles();renderNotes();renderRems();renderPages()}
+sync();
+})();
+</script>
+</body>
+</html>
